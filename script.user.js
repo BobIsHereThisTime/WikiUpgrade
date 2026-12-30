@@ -1,8 +1,8 @@
 // ==UserScript==
-// @name         MapleRoyals Wiki - EXP/HP ratio
+// @name         MapleRoyals Wiki - Upgrade
 // @namespace    https://wiki.royals.ms/
 // @version      1.0
-// @description  Shows a colour-coded EXP/HP ratio on monster cards and monster pages
+// @description  Enhancements and quality-of-life features for wiki.royals.ms
 // @match        https://wiki.royals.ms/*
 // @grant        none
 // @run-at       document-idle
