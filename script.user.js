@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MapleRoyals Wiki - Upgrade
 // @namespace    https://wiki.royals.ms/
-// @version      1.0
+// @version      1.1
 // @description  Enhancements and quality-of-life features for wiki.royals.ms
 // @match        https://wiki.royals.ms/*
 // @grant        none
@@ -14,7 +14,7 @@
   //#region Config
   const CONFIG = {
     expHp: {
-      // Below red -> red, below yellow -> yellow, below green -> green, otherwise glow.
+      // Below red -> red, below yellow -> yellow, below green -> green, otherwise top tier (purple).
       thresholds: {
         red: 0.12,
         yellow: 0.16,
@@ -28,9 +28,8 @@
         red: { bg: '#dc2626', text: '#fff' },
         yellow: { bg: '#facc15', text: '#111' },
         green: { bg: '#16a34a', text: '#fff' },
-        glow: { bg: '#c026d3', text: '#fff', border: '#e879f9', shadowTo: '#22d3ee' },
+        glow: { bg: '#c026d3', text: '#fff' },
       },
-      pulseDuration: '1s',
       selectors: {
         card: 'a[href^="/monsters/"]',
         cardStats: 'p',
@@ -50,16 +49,12 @@
         detailRow: 'mr-detail-row flex justify-between',
         detailTerm: 'text-gray-500 dark:text-gray-400',
       },
-      dataAttr: {
-        tier: 'mrTier',
-        tierCss: 'data-mr-tier',
-      },
     },
   };
   //#endregion
 
   //#region Styles
-  const { colors, pulseDuration, classes, dataAttr } = CONFIG.expHp;
+  const { colors, classes } = CONFIG.expHp;
 
   const style = document.createElement('style');
   style.textContent = `
@@ -80,14 +75,6 @@
     .${classes.badgeBase}[data-tier="yellow"] { background: ${colors.yellow.bg}; color: ${colors.yellow.text}; }
     .${classes.badgeBase}[data-tier="green"]  { background: ${colors.green.bg}; color: ${colors.green.text}; }
     .${classes.badgeBase}[data-tier="glow"]   { background: ${colors.glow.bg}; color: ${colors.glow.text}; }
-    [${dataAttr.tierCss}="glow"] {
-      border-color: ${colors.glow.border} !important;
-      animation: mr-pulse ${pulseDuration} ease-in-out infinite alternate;
-    }
-    @keyframes mr-pulse {
-      from { box-shadow: 0 0 4px 1px ${colors.glow.border}; }
-      to   { box-shadow: 0 0 18px 6px ${colors.glow.shadowTo}; }
-    }
   `;
   document.head.appendChild(style);
   //#endregion
@@ -128,7 +115,6 @@
 
       if (!hp) {
         if (badge) badge.remove();
-        if (card.dataset[dataAttr.tier]) delete card.dataset[dataAttr.tier];
         return;
       }
 
@@ -144,16 +130,12 @@
       // Write only on change so the observer does not loop on our own edits.
       if (badge.textContent !== label) badge.textContent = label;
       if (badge.dataset.tier !== tier) badge.dataset.tier = tier;
-      if (card.dataset[dataAttr.tier] !== tier) card.dataset[dataAttr.tier] = tier;
     });
   }
 
-  /** Removes the EXP/HP row and panel highlight when leaving a monster page. */
+  /** Removes the EXP/HP row when leaving a monster page. */
   function removeMonsterPageRatio() {
     document.querySelectorAll(selectors.detailRow).forEach((el) => el.remove());
-    document.querySelectorAll(`[${dataAttr.tierCss}]:not(${selectors.card})`).forEach((el) => {
-      delete el.dataset[dataAttr.tier];
-    });
   }
 
   /** Updates the EXP/HP row inside the Stats box on an individual monster page. */
@@ -186,9 +168,6 @@
     const badge = row.querySelector(selectors.detailBadge);
     if (badge.textContent !== label) badge.textContent = label;
     if (badge.dataset.tier !== tier) badge.dataset.tier = tier;
-
-    const panel = expRow.closest('dl').parentElement;
-    if (panel.dataset[dataAttr.tier] !== tier) panel.dataset[dataAttr.tier] = tier;
   }
   //#endregion
 

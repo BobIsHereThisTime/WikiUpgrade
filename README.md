@@ -14,7 +14,7 @@ A Tampermonkey userscript that adds enhancements and quality-of-life features to
 | `< 0.12` | Red |
 | `0.12 – 0.15` | Yellow |
 | `0.16 – 0.19` | Green |
-| `>= 0.20` | Purple glow (`★`) |
+| `>= 0.20` | Purple (`★`) |
 
 ## Usage
 
